@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semolora"
+version = "0.1.0"
+description = "Disentangled mixture-of-LoRA experts with a learned router for photographic critique"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Bishwash Khanal", email = "lionelbishwash11@gmail.com" }]
+keywords = ["lora", "mixture-of-experts", "vision-language-model", "image-critique", "qwen3-vl"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core runtime: training the experts and the routers, and running inference.
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.46",
+    "unsloth",
+    "trl",
+    "peft",
+    "accelerate",
+    "bitsandbytes",
+    "datasets",
+    "safetensors",
+    "pillow",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "pandas",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+# Building the dataset from the raw RPCD dump and distilling critiques.
+data = [
+    "anthropic",
+    "python-dotenv",
+    "configargparse",
+]
+# Scoring generated critiques (semantic metrics and the LLM judge).
+eval = [
+    "bert-score",
+    "sentence-transformers",
+    "rouge-score",
+    "openai",
+    "python-dotenv",
+]
+dev = ["ruff"]
+
+[project.urls]
+Repository = "https://github.com/bishwashkhanal/semolora"
+
+[project.scripts]
+# Stage 1 - data
+semolora-prepare-rpcd = "semolora.data.prepare_dataset:main"
+semolora-distill = "semolora.data.llm_distillation:main"
+semolora-split = "semolora.data.split_dataset:main"
+semolora-router-data = "semolora.data.router_data:main"
+# Stage 2 - training
+semolora-train = "semolora.train.train:main"
+semolora-train-router-text = "semolora.router.train_text_router:main"
+semolora-train-router-multimodal = "semolora.router.train_multimodal_router:main"
+# Stage 3 - evaluation
+semolora-evaluate = "semolora.train.evaluate:main"
+semolora-benchmark = "semolora.benchmarks.run_benchmark:main"
+semolora-test-router-text = "semolora.router.test_text_router:main"
+semolora-test-router-multimodal = "semolora.router.test_multimodal_router:main"
+semolora-metrics = "semolora.evaluations.automated_metrics:main"
+semolora-judge = "semolora.evaluations.llm_as_judge:main"
+semolora-disentanglement = "semolora.evaluations.disentanglement:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]

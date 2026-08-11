@@ -1,0 +1,30 @@
+# Pinned-free mirror of pyproject.toml for `pip install -r`.
+# Prefer `pip install -e .` (add [data,eval] for the optional stages).
+
+# Core: expert and router training, inference
+torch>=2.4
+transformers>=4.46
+unsloth
+trl
+peft
+accelerate
+bitsandbytes
+datasets
+safetensors
+pillow
+numpy
+scipy
+scikit-learn
+pandas
+tqdm
+
+# Data pipeline (pip install -e ".[data]")
+anthropic
+python-dotenv
+configargparse
+
+# Evaluation (pip install -e ".[eval]")
+bert-score
+sentence-transformers
+rouge-score
+openai

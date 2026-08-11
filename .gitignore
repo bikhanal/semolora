@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Model checkpoints and adapters
+/output/
+/outputv2_mvp/
+*.pt
+*.safetensors
+*.bin
+
+# Datasets and derived artifacts (regenerate with the data pipeline)
+/data/
+*.jsonl
+*.pkl
+!.env.example
+
+# Benchmark and evaluation outputs
+benchmark_progress*.jsonl
+evaluation_results*.jsonl
+judge_scores*.csv
+token_usage_stats.json
+*.log
+
+# HPC / scheduler
+slurm-*.out
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
