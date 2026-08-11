@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SE-MoLoRA: Shared-Expert LoRA Adapters for Domain-Specific Photographic Assessment</title>
+<meta name="description" content="SE-MoLoRA decomposes photographic critique into an always-active shared LoRA expert and routed specialists for composition, lighting, and technical quality, on a frozen Qwen3-VL-8B backbone.">
+<meta name="keywords" content="SE-MoLoRA, LoRA, mixture of experts, image aesthetics, photographic critique, vision-language models, parameter-efficient fine-tuning">
+
+<meta property="og:title" content="SE-MoLoRA: Shared-Expert LoRA Adapters for Domain-Specific Photographic Assessment">
+<meta property="og:description" content="A shared LoRA expert plus routed composition, lighting, and technical specialists for controllable photographic critique.">
+<meta property="og:image" content="static/images/architecture.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SE-MoLoRA: Shared-Expert LoRA Adapters for Domain-Specific Photographic Assessment">
+<meta name="twitter:image" content="static/images/architecture.png">
+
+<link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="container">
+    <h1 class="publication-title">SE-MoLoRA: Shared-Expert LoRA Adapters<br>for Domain-Specific Photographic Assessment</h1>
+
+    <div class="publication-authors">
+      <span class="author-block"><a href="mailto:bishwash.b.khanal@jyu.fi">Bishwash Khanal</a><sup>1</sup>,</span>
+      <span class="author-block"><a href="mailto:anlanz@adobe.com">Anlan Zhang</a><sup>2</sup>,</span>
+      <span class="author-block"><a href="mailto:sasu.tarkoma@helsinki.fi">Sasu Tarkoma</a><sup>3</sup>,</span>
+      <span class="author-block"><a href="mailto:tommi.j.mikkonen@jyu.fi">Tommi Mikkonen</a><sup>1</sup>,</span>
+      <span class="author-block"><a href="mailto:abhishek.k.kumar@jyu.fi">Abhishek Kumar</a><sup>1</sup></span>
+    </div>
+
+    <div class="publication-affiliations">
+      <sup>1</sup>University of Jyväskylä &nbsp;&nbsp;
+      <sup>2</sup>Adobe Research &nbsp;&nbsp;
+      <sup>3</sup>University of Helsinki
+    </div>
+
+    <p class="venue">Preprint</p>
+
+    <div class="publication-links">
+      <a class="link-button" href="static/pdfs/semolora.pdf">
+        <svg viewBox="0 0 16 16"><path d="M4 1h5l3 3v11H4V1zm5 1v3h3l-3-3zM6 8h4v1H6V8zm0 3h4v1H6v-1z"/></svg>
+        <span>Paper</span>
+      </a>
+      <!-- TODO: replace href with the arXiv abs URL once the preprint is live, and drop is-disabled -->
+      <a class="link-button is-disabled" href="#" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 16 16"><path d="M1 3h14v2H1V3zm0 4h14v2H1V7zm0 4h9v2H1v-2z"/></svg>
+        <span>arXiv (soon)</span>
+      </a>
+      <a class="link-button" href="https://github.com/bikhanal/semolora">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>Code</span>
+      </a>
+      <a class="link-button" href="https://form.jotform.com/231873787831368">
+        <svg viewBox="0 0 16 16"><path d="M8 1l7 4v6l-7 4-7-4V5l7-4zm0 2.2L3 6v4l5 2.8L13 10V6L8 3.2z"/></svg>
+        <span>Dataset (RPCD)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TEASER ============================ -->
+<section class="section" style="padding-top:8px">
+  <div class="container">
+    <figure style="margin-top:0">
+      <img src="static/images/architecture.png" alt="SE-MoLoRA architecture: a frozen Qwen3-VL-8B base model with an always-active rank-64 shared LoRA adapter and three rank-32 specialist adapters selected by a query router.">
+      <figcaption><b>SE-MoLoRA.</b> A shared adapter handles general photographic knowledge, while specialist adapters for composition, lighting, and technical quality are conditionally activated by a lightweight query router. Only one specialist is active per query.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ ABSTRACT ============================ -->
+<section class="section is-alt">
+  <div class="container">
+    <h2 class="section-title">Abstract</h2>
+    <div class="narrow has-text-justified">
+      <p>Vision-language models can describe images fluently, but they often fail to provide actionable photographic critique because semantic content and aesthetic judgment remain entangled. We propose <b>SE-MoLoRA</b>, a modular parameter-efficient adaptation framework for domain-specific photographic assessment. The method separates general photographic knowledge from specialist residual judgments using an always-active shared LoRA expert and routed adapters for composition, lighting, and technical quality. A lightweight query router selects the relevant specialist, enabling targeted critique without training separate full models.</p>
+      <p>A rank-64 shared adapter captures broad photographic vocabulary, while rank-32 specialists learn domain-specific residuals with an orthogonal regularization penalty that encourages disentangled representations. Training data is obtained by distilling the Reddit Photo Critique Dataset into domain-labeled critique samples. On held-out critique generation, SE-MoLoRA improves BERTScore-F1 from 0.2317 to 0.4215 over monolithic LoRA and is preferred in 84.6% of pairwise comparisons, while using fewer active parameters than separate specialist models. SVD-based ablation shows that shared-specialist decomposition and orthogonal regularization reduce expert overlap. These results demonstrate that modular adaptation improves controllability and specificity in multimodal photographic critique.</p>
+    </div>
+
+    <div class="narrow">
+      <div class="stats">
+        <div class="stat"><div class="value">0.42</div><div class="label">BERTScore-F1, shared expert<br>(monolithic: 0.23)</div></div>
+        <div class="stat"><div class="value">84.6%</div><div class="label">win rate vs. monolithic LoRA<br>(GPT-4o judge)</div></div>
+        <div class="stat"><div class="value">0.63 → 0.42</div><div class="label">expert entanglement, with<br>shared expert + penalty</div></div>
+        <div class="stat"><div class="value">1 of 4</div><div class="label">experts active per query,<br>routed at the query level</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ METHOD ============================ -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Method</h2>
+    <div class="narrow">
+      <p>SE-MoLoRA has three layers over a frozen Qwen3-VL-8B backbone: the base weights, a rank-64 shared adapter that is always active, and three rank-32 specialists of which at most one is activated per query.</p>
+      <p class="equation"><code>W_out = W_base + λ<sub>s</sub> · ΔW<sub>s</sub> + λ<sub>e</sub> · ΔW<sub>e*</sub>&nbsp;&nbsp;&nbsp;where&nbsp;&nbsp; e* = Route(q)</code></p>
+      <p>Because the rank-64 shared adapter's larger singular values would otherwise drown out specialist contributions, the two are weighted asymmetrically at inference: <code>λ<sub>s</sub> = 0.5</code>, <code>λ<sub>e</sub> = 1.5</code>.</p>
+
+      <div class="cards">
+        <div class="card"><h4>Shared</h4><p>General photographic vocabulary, subject and setting. Always active; also the fallback for ambiguous queries.</p></div>
+        <div class="card"><h4>Composition</h4><p>Framing, leading lines, visual balance, perspective.</p></div>
+        <div class="card"><h4>Lighting</h4><p>Exposure, white balance, colour grading, shadows and highlights.</p></div>
+        <div class="card"><h4>Technical</h4><p>Focus accuracy, depth of field, noise, lens artifacts.</p></div>
+      </div>
+
+      <h3>Three-stage residual training</h3>
+      <p>Training all adapters jointly would reintroduce the entanglement the architecture removes. Instead: <b>(1)</b> the shared expert is trained on ~15K samples; <b>(2)</b> it is merged permanently into the base weights, so specialist gradients flow only through their own low-rank matrices; <b>(3)</b> each specialist is trained independently on 5K domain samples on top of the enhanced base. Specialists never observe each other's gradients.</p>
+
+      <h3>Orthogonal regularization</h3>
+      <p>An additional loss term penalizes cosine similarity between the adapter being trained and previously trained specialists, applied sequentially: composition first, then lighting against composition, then technical against both.</p>
+      <p class="equation"><code>L_total = L_SFT + λ<sub>ortho</sub> · L_ortho</code></p>
+
+      <h3>Query-level routing</h3>
+      <p>Unlike token-level MoE routing, routing here operates at the query level to determine overall user intent. A <b>text-only</b> DistilBERT classifier (67M parameters) is fast but blind to the image. A <b>multimodal</b> CLIP ViT-B/32 classifier (260K trainable head parameters, frozen encoders) reads prompt and image together, which matters when the query is vague but the image carries the diagnostic cue.</p>
+
+      <h3>Data</h3>
+      <p>Community critiques from the Reddit Photo Critique Dataset (~74K images, 220K comments) are distilled with an LLM into four domain-labeled critiques per post, yielding roughly 47K training samples. The seven PCCD attributes are grouped thematically: general impression and subject form the shared domain; composition maps to composition; colour and lighting to lighting; focus, depth of field, and camera use to technical.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RESULTS ============================ -->
+<section class="section is-alt">
+  <div class="container">
+    <h2 class="section-title">Critique quality</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Expert</th><th>Architecture</th><th>BERTScore F1 ↑</th><th>SBERT cos ↑</th><th>ROUGE-L F1 ↑</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group-start"><td>Shared</td><td>Base model</td><td class="num">0.0379</td><td class="num">0.6105</td><td class="num">0.0921</td></tr>
+          <tr><td></td><td>Monolithic</td><td class="num">0.2317</td><td class="num">0.6337</td><td class="num">0.1787</td></tr>
+          <tr class="is-ours"><td></td><td>SE-MoLoRA</td><td class="num">0.4215</td><td class="num">0.6851</td><td class="num">0.3339</td></tr>
+
+          <tr class="group-start"><td>Composition</td><td>Base model</td><td class="num">−0.0211</td><td class="num">0.5277</td><td class="num">0.0810</td></tr>
+          <tr><td></td><td>Monolithic</td><td class="num">0.2348</td><td class="num">0.5362</td><td class="num">0.1845</td></tr>
+          <tr class="is-ours"><td></td><td>SE-MoLoRA</td><td class="num">0.2999</td><td class="num">0.5851</td><td class="num">0.2145</td></tr>
+
+          <tr class="group-start"><td>Lighting</td><td>Base model</td><td class="num">−0.0741</td><td class="num">0.5155</td><td class="num">0.0414</td></tr>
+          <tr><td></td><td>Monolithic</td><td class="num">0.1741</td><td class="num">0.5253</td><td class="num">0.1427</td></tr>
+          <tr class="is-ours"><td></td><td>SE-MoLoRA</td><td class="num">0.2990</td><td class="num">0.5410</td><td class="num">0.2014</td></tr>
+
+          <tr class="group-start"><td>Technical</td><td>Base model</td><td class="num">−0.0488</td><td class="num">0.4467</td><td class="num">0.0677</td></tr>
+          <tr><td></td><td>Monolithic</td><td class="num">0.2132</td><td class="num">0.3919</td><td class="num">0.1355</td></tr>
+          <tr class="is-ours"><td></td><td>SE-MoLoRA</td><td class="num">0.2461</td><td class="num">0.4992</td><td class="num">0.1727</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-caption narrow"><b>Table 1.</b> Automated metrics against the zero-shot base model and a monolithic LoRA baseline trained on the same combined data. All improvements are significant at <i>p</i> &lt; 0.001 (paired <i>t</i>-test).</p>
+
+    <div class="narrow">
+      <figure>
+        <img src="static/images/judge_vs_base.png" alt="Win rates of each SE-MoLoRA expert against the zero-shot base model, judged by GPT-4o.">
+        <img src="static/images/judge_vs_monolithic.png" alt="Win rates of each SE-MoLoRA expert against the monolithic adapter, judged by GPT-4o.">
+        <figcaption><b>Figure 2.</b> Blind pairwise LLM-as-judge comparisons against the zero-shot base model (top) and the monolithic adapter (bottom). The shared expert wins 84.6% against monolithic; specialists win 50.0–54.8% against a rank-96 monolithic adapter despite half the rank — the modular decomposition drives the gain, not extra capacity.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="static/images/all_experts.png" alt="The same photograph critiqued by each of the four experts, with domain-specific vocabulary highlighted.">
+        <figcaption><b>Figure 3.</b> Switch test: the same image critiqued with each expert activated in turn. Domain-specific vocabulary is highlighted, confirming functional specialization rather than stylistic variation. <i>Sample from RPCD.</i></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Expert disentanglement</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Expert pair</th><th>No shared expert</th><th>λ = 0.0</th><th>λ = 0.1</th><th>λ = 0.5</th><th>λ = 1.0</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Comp. vs Light.</td><td class="num">0.6468</td><td class="num">0.5395</td><td class="num">0.4365</td><td class="num"><b>0.4358</b></td><td class="num">0.4392</td></tr>
+          <tr><td>Comp. vs Tech.</td><td class="num">0.6241</td><td class="num">0.5169</td><td class="num">0.4229</td><td class="num"><b>0.4193</b></td><td class="num">0.4233</td></tr>
+          <tr><td>Light. vs Tech.</td><td class="num">0.6380</td><td class="num">0.5251</td><td class="num">0.4238</td><td class="num">0.4230</td><td class="num"><b>0.4229</b></td></tr>
+          <tr class="group-start"><td>Shared vs Comp.</td><td class="num">0.4335</td><td class="num">0.3512</td><td class="num">0.3477</td><td class="num">0.3477</td><td class="num">0.3477</td></tr>
+          <tr><td>Shared vs Light.</td><td class="num">0.4314</td><td class="num">0.3426</td><td class="num">0.3419</td><td class="num">0.3420</td><td class="num"><b>0.3408</b></td></tr>
+          <tr><td>Shared vs Tech.</td><td class="num">0.4223</td><td class="num">0.3461</td><td class="num">0.3418</td><td class="num"><b>0.3392</b></td><td class="num">0.3422</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-caption narrow"><b>Table 2.</b> SVD-based cosine similarity between adapter weight updates; lower is more disentangled. The shared expert acts as an entanglement sink — shared-specialist similarity (≈0.34) stays below specialist-specialist (≈0.42) — and removing it entirely raises every pair to ≈0.63.</p>
+
+    <div class="narrow">
+      <figure>
+        <img src="static/images/ortho_ablation.png" alt="Expert disentanglement across orthogonality penalty strengths, showing a floor around 0.42.">
+        <figcaption><b>Figure 4.</b> Disentanglement across λ<sub>ortho</sub>. The penalty saturates past λ = 0.1; the floor near 0.42 reflects genuine interdependence between critique domains, since low-level features such as edge detection are shared across composition, focus, and lighting.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="static/images/judge_shared_ablation.png" alt="Win rates for specialists trained with versus without the shared expert.">
+        <figcaption><b>Figure 5.</b> Ablation: specialists trained on top of the shared expert win consistently across all domains against specialists trained directly on the base model. The technical domain benefits most.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section is-alt">
+  <div class="container">
+    <h2 class="section-title">Routing</h2>
+    <div class="narrow">
+      <figure>
+        <div class="img-narrow">
+          <img src="static/images/router_cm_text.png" alt="Confusion matrix for the text-only router.">
+          <img src="static/images/router_cm_multimodal.png" alt="Confusion matrix for the multimodal router.">
+        </div>
+        <figcaption><b>Figure 6.</b> Confusion matrices for the text-only (top) and multimodal (bottom) routers.</figcaption>
+      </figure>
+    </div>
+
+    <div class="narrow">
+      <div class="table-wrap">
+        <table style="min-width:0">
+          <thead><tr><th>Benchmark</th><th>Text router</th><th>Multimodal router</th></tr></thead>
+          <tbody>
+            <tr><td>Q-Bench</td><td class="num">55.51%</td><td class="num"><b>57.65%</b></td></tr>
+            <tr><td>PhotoBench</td><td class="num">50.66%</td><td class="num"><b>53.97%</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption"><b>Table 3.</b> The text router is more accurate on held-out routing labels (93.42% vs. 86.95%), because those labels correlate with textual vocabulary — but the multimodal router wins downstream, where benchmark prompts are vague and only the image reveals the flaw. Latency: 3.60 ± 0.45 vs. 2.17 ± 0.18 ms/sample.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Comparison with the state of the art</h2>
+
+    <div class="narrow">
+      <div class="table-wrap">
+        <table style="min-width:0">
+          <thead><tr><th>Model</th><th>Q-Bench (%)</th><th>PhotoBench (%)</th></tr></thead>
+          <tbody>
+            <tr><td>Random guess*</td><td class="num">37.80</td><td class="num">—</td></tr>
+            <tr><td>UNIAA*</td><td class="num">—</td><td class="num">36.87</td></tr>
+            <tr><td>Q-Instruct*</td><td class="num">67.09</td><td class="num">43.86</td></tr>
+            <tr><td>AesExpert*</td><td class="num">64.15</td><td class="num">60.01</td></tr>
+            <tr><td>GPT-4o (2024-08-06)*</td><td class="num">73.04</td><td class="num">64.12</td></tr>
+            <tr><td>PhotoEye*</td><td class="num">74.50</td><td class="num">73.92</td></tr>
+            <tr class="group-start"><td>Qwen3-VL-8B (backbone)</td><td class="num">50.79</td><td class="num">31.72</td></tr>
+            <tr class="is-ours"><td>SE-MoLoRA</td><td class="num">57.65</td><td class="num">53.97</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption"><b>Table 4.</b> SE-MoLoRA improves substantially over its own zero-shot backbone but underperforms methods built for benchmark QA. This is a deliberate operating point: both benchmarks are zero-shot multiple-choice, while SE-MoLoRA targets controllable critique <i>generation</i> under parameter-efficient constraints. PhotoEye, by contrast, fuses CLIP, DINOv2, SAM and CoDETR with full-parameter fine-tuning on 450K images. Results marked * are as reported by Qi et al.</p>
+
+      <figure>
+        <img src="static/images/adversarial.png" alt="SE-MoLoRA versus the base model on adversarial images that are aesthetically pleasing but technically flawed.">
+        <figcaption><b>Figure 7.</b> On adversarial images — aesthetically pleasing but technically flawed — SE-MoLoRA is less prone to the halo effect than the base model. The trade-off: specialists also over-criticize technically sound images. <i>Sample from RPCD.</i></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ LIMITATIONS ============================ -->
+<section class="section is-alt">
+  <div class="container">
+    <h2 class="section-title">Limitations</h2>
+    <div class="narrow">
+      <ul>
+        <li>Exactly one specialist is activated per query, which keeps inference cost predictable and domain attribution interpretable. Multi-specialist activation and soft routing over several experts are left for future work.</li>
+        <li>Evaluation relies on automated metrics and LLM-based judgments; a study with professional photographers would be needed to confirm that disentangled critiques are perceived as more actionable.</li>
+        <li>The architecture is evaluated on a single base model (Qwen3-VL-8B) and three aesthetic domains.</li>
+        <li>Router accuracy bounds the system: a misrouted query is answered by the wrong specialist.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ BIBTEX ============================ -->
+<section class="section" id="bibtex">
+  <div class="container">
+    <h2 class="section-title">BibTeX</h2>
+    <div class="narrow">
+      <!-- TODO: swap for the arXiv entry (eprint number, primaryClass) once posted. -->
+      <pre>@misc{khanal2026semolora,
+  title         = {SE-MoLoRA: Shared-Expert LoRA Adapters for
+                   Domain-Specific Photographic Assessment},
+  author        = {Khanal, Bishwash and Zhang, Anlan and Tarkoma, Sasu and
+                   Mikkonen, Tommi and Kumar, Abhishek},
+  year          = {2026},
+  eprint        = {arXiv:XXXX.XXXXX},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="container">
+    <p>Built on the <a href="https://github.com/mediatechnologycenter/Aestheval">Reddit Photo Critique Dataset</a> (ETH Zürich Media Technology Center) and <a href="https://github.com/unslothai/unsloth">Unsloth</a> over Qwen3-VL-8B-Instruct.</p>
+    <p>Code released under the MIT license. This page is licensed under a <a href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>

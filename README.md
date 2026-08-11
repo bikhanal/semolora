@@ -2,6 +2,8 @@
 
 **From General Description to Expert Critique: Modular LoRA Adapters for Domain-Specific Photographic Assessment**
 
+**[Project page](https://bikhanal.github.io/semolora/)** &nbsp;|&nbsp; **[Paper (PDF)](https://bikhanal.github.io/semolora/static/pdfs/semolora.pdf)** &nbsp;|&nbsp; arXiv coming soon
+
 Reference implementation for a master's thesis. A general vision-language model asked to critique a photograph tends to produce one undifferentiated paragraph that mixes framing, light, and optics. SeMoLoRA splits the task into four specialists, each a LoRA adapter over the same frozen Qwen3-VL-8B backbone, and puts a small learned router in front to decide which one a request belongs to.
 
 ```
@@ -31,7 +33,7 @@ The separation is deliberate and measurable: the four critique styles are genera
 ## Install
 
 ```bash
-git clone https://github.com/bishwashkhanal/semolora.git
+git clone https://github.com/bikhanal/semolora.git
 cd semolora
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[data,eval]"     # or just `pip install -e .` for train/inference only

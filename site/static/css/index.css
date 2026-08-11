@@ -1,0 +1,197 @@
+/* Academic project page styling, in the Nerfies/Bulma idiom but dependency-free. */
+
+:root {
+  --fg: #363636;
+  --muted: #4a4a4a;
+  --light: #6b7280;
+  --rule: #e5e7eb;
+  --link: #3273dc;
+  --dark-btn: #363636;
+  --bg: #ffffff;
+  --bg-alt: #fafafa;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 760px; margin: 0 auto; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- hero ---------- */
+.hero { padding: 72px 0 44px; text-align: center; }
+
+.publication-title {
+  font-family: "Castoro", Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 4.6vw, 44px);
+  line-height: 1.22;
+  font-weight: 400;
+  margin: 0 0 26px;
+  letter-spacing: -0.01em;
+}
+
+.publication-authors {
+  font-size: 18px;
+  line-height: 2;
+  margin: 0 0 10px;
+}
+.publication-authors .author-block { margin: 0 7px; white-space: nowrap; }
+.publication-authors a { color: var(--link); }
+sup { font-size: 0.68em; vertical-align: super; }
+
+.publication-affiliations {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.9;
+  margin: 0 0 6px;
+}
+.venue {
+  font-size: 16px;
+  color: var(--light);
+  margin: 14px 0 0;
+  font-style: italic;
+}
+
+/* ---------- link buttons ---------- */
+.publication-links {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px; margin-top: 28px;
+}
+.link-button {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: var(--dark-btn);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background .15s ease, transform .15s ease;
+}
+.link-button:hover { background: #000; text-decoration: none; transform: translateY(-1px); }
+.link-button.is-disabled { background: #9ca3af; cursor: default; }
+.link-button.is-disabled:hover { background: #9ca3af; transform: none; }
+.link-button svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
+
+/* ---------- sections ---------- */
+.section { padding: 46px 0; }
+.section.is-alt { background: var(--bg-alt); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+.section-title {
+  font-family: "Castoro", Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  text-align: center;
+  margin: 0 0 26px;
+}
+h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 34px 0 12px;
+}
+p { margin: 0 0 18px; }
+.has-text-justified { text-align: justify; }
+
+ul { padding-left: 22px; margin: 0 0 18px; }
+li { margin-bottom: 9px; }
+
+/* ---------- figures ---------- */
+figure { margin: 30px 0; }
+figure img {
+  display: block; width: 100%; height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+figure img + img { margin-top: 16px; }
+figcaption {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: left;
+}
+figcaption b { color: var(--fg); }
+.img-narrow { max-width: 440px; margin-left: auto; margin-right: auto; }
+
+/* ---------- highlight numbers ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 30px 0 6px;
+}
+.stat { text-align: center; padding: 18px 12px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+.stat .value { font-size: 27px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat .label { font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 5px; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; margin: 26px 0 10px; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 540px; background: #fff; }
+th, td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+thead th {
+  border-bottom: 2px solid #d1d5db;
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted); font-weight: 600;
+}
+td.num { font-variant-numeric: tabular-nums; }
+tr.is-ours td { font-weight: 650; background: #f5f8fd; }
+tr.group-start td { border-top: 1px solid #d1d5db; }
+.table-caption { font-size: 15px; color: var(--muted); line-height: 1.6; margin: 4px 0 0; }
+
+/* ---------- expert cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 26px 0; }
+.card { border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; background: #fff; }
+.card h4 { margin: 0 0 7px; font-size: 16px; font-weight: 600; }
+.card p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
+
+/* ---------- code ---------- */
+pre {
+  background: #f5f5f5;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #24292f;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:not(pre) > code { background: #f5f5f5; border-radius: 4px; padding: 1px 6px; font-size: 0.9em; }
+.equation { text-align: center; font-size: 17px; }
+
+/* ---------- footer ---------- */
+.footer {
+  padding: 40px 0 56px;
+  border-top: 1px solid var(--rule);
+  text-align: center;
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.footer p { margin: 0 0 10px; }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .hero { padding: 48px 0 32px; }
+  .section { padding: 36px 0; }
+  .publication-authors { font-size: 16.5px; line-height: 1.9; }
+  .link-button { font-size: 15px; padding: 9px 18px; }
+}

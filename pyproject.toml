@@ -55,7 +55,7 @@ eval = [
 dev = ["ruff"]
 
 [project.urls]
-Repository = "https://github.com/bishwashkhanal/semolora"
+Repository = "https://github.com/bikhanal/semolora"
 
 [project.scripts]
 # Stage 1 - data
