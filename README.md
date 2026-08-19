@@ -2,24 +2,18 @@
 
 **From General Description to Expert Critique: Modular LoRA Adapters for Domain-Specific Photographic Assessment**
 
-**[Project page](https://bikhanal.github.io/semolora/)** &nbsp;|&nbsp; **[Paper (PDF)](https://bikhanal.github.io/semolora/static/pdfs/semolora.pdf)** &nbsp;|&nbsp; arXiv coming soon
-
+<p align="center">
+  <strong><a href="https://bikhanal.github.io/semolora/">Project page</a></strong>
+  &nbsp;|&nbsp;
+  <strong><a href="https://bikhanal.github.io/semolora/static/pdfs/semolora.pdf">Paper (PDF)</a></strong>
+  &nbsp;|&nbsp;
+  <strong><a href="https://arxiv.org/abs/2608.17514">arXiv</a></strong>
+</p>
 Reference implementation for a master's thesis. A general vision-language model asked to critique a photograph tends to produce one undifferentiated paragraph that mixes framing, light, and optics. SeMoLoRA splits the task into four specialists, each a LoRA adapter over the same frozen Qwen3-VL-8B backbone, and puts a small learned router in front to decide which one a request belongs to.
 
-```
-user prompt + image
-        |
-        v
-   +----------+     text router (DistilBERT, prompt only)
-   |  router  |  or multimodal router (CLIP, prompt + image)
-   +----------+
-        |  one of: shared | composition | lighting | technical
-        v
-  expert LoRA adapter  (shared adapter blended in, weights [0.5, 1.5], "cat")
-        |
-        v
-     critique
-```
+<p align="center">
+  <img src="https://bikhanal.github.io/semolora/static/images/architecture.png" alt="SeMoLoRA architecture">
+</p>
 
 | Expert | Persona it was distilled under |
 | --- | --- |
@@ -92,7 +86,7 @@ src/semolora/
 docs/              One guide per pipeline stage
 ```
 
-`router/models.py` is the single definition of both router architectures — training, testing, and inference all import it, so a checkpoint always loads into the architecture that produced it.
+`router/models.py` is the single definition of both router architectures - training, testing, and inference all import it, so a checkpoint always loads into the architecture that produced it.
 
 ## Reproducing the thesis results
 
@@ -136,4 +130,4 @@ Neither the source data nor the derived artifacts are in this repository:
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Note that this covers the code only; RPCD and the benchmark datasets carry their own terms.
+MIT - see [LICENSE](LICENSE). Note that this covers the code only; RPCD and the benchmark datasets carry their own terms.
