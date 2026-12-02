@@ -5,10 +5,13 @@
 <p align="center">
   <strong><a href="https://bikhanal.github.io/semolora/">Project page</a></strong>
   &nbsp;|&nbsp;
-  <strong><a href="https://bikhanal.github.io/semolora/static/pdfs/semolora.pdf">Paper (PDF)</a></strong>
+  <strong><a href="https://arxiv.org/pdf/2608.17514">Paper (PDF)</a></strong>
   &nbsp;|&nbsp;
   <strong><a href="https://arxiv.org/abs/2608.17514">arXiv</a></strong>
 </p>
+
+Accepted at the 42nd ACM/SIGAPP Symposium on Applied Computing (ACM SAC 2027) as a regular paper in the Machine Learning and its Applications track.
+
 Reference implementation for a master's thesis. A general vision-language model asked to critique a photograph tends to produce one undifferentiated paragraph that mixes framing, light, and optics. SeMoLoRA splits the task into four specialists, each a LoRA adapter over the same frozen Qwen3-VL-8B backbone, and puts a small learned router in front to decide which one a request belongs to.
 
 <p align="center">

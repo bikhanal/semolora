@@ -27,10 +27,10 @@
 
     <div class="publication-authors">
       <span class="author-block"><a href="mailto:bishwash.b.khanal@jyu.fi">Bishwash Khanal</a><sup>1</sup>,</span>
-      <span class="author-block"><a href="mailto:anlanz@adobe.com">Anlan Zhang</a><sup>2</sup>,</span>
+      <span class="author-block"><a href="mailto:anlanz@adobe.com">Anlan Zhang</a><sup>2,*</sup>,</span>
       <span class="author-block"><a href="mailto:sasu.tarkoma@helsinki.fi">Sasu Tarkoma</a><sup>3</sup>,</span>
       <span class="author-block"><a href="mailto:tommi.j.mikkonen@jyu.fi">Tommi Mikkonen</a><sup>1</sup>,</span>
-      <span class="author-block"><a href="mailto:abhishek.k.kumar@jyu.fi">Abhishek Kumar</a><sup>1</sup></span>
+      <span class="author-block"><a href="mailto:abhishek.k.kumar@jyu.fi">Abhishek Kumar</a><sup>1,†</sup></span>
     </div>
 
     <div class="publication-affiliations">
@@ -39,14 +39,18 @@
       <sup>3</sup>University of Helsinki
     </div>
 
-    <p class="venue">Preprint</p>
+    <div class="publication-affiliations author-note">
+      <sup>*</sup>Acted in an advisor capacity only; did not process, store, download, or direct the use of project data or models.<br>
+      <sup>†</sup>Corresponding Author.
+    </div>
+
+    <p class="venue">Accepted at the 42nd ACM/SIGAPP Symposium on Applied Computing (ACM SAC 2027), Machine Learning and its Applications track (regular paper)</p>
 
     <div class="publication-links">
-      <a class="link-button" href="static/pdfs/semolora.pdf">
+      <a class="link-button" href="https://arxiv.org/pdf/2608.17514">
         <svg viewBox="0 0 16 16"><path d="M4 1h5l3 3v11H4V1zm5 1v3h3l-3-3zM6 8h4v1H6V8zm0 3h4v1H6v-1z"/></svg>
         <span>Paper</span>
       </a>
-      <!-- TODO: replace href with the arXiv abs URL once the preprint is live, and drop is-disabled -->
       <a class="link-button" href="https://arxiv.org/abs/2608.17514" title="arXiv">
         <svg viewBox="0 0 16 16"><path d="M1 3h14v2H1V3zm0 4h14v2H1V7zm0 4h9v2H1v-2z"/></svg>
         <span>arXiv</span>
@@ -78,16 +82,16 @@
   <div class="container">
     <h2 class="section-title">Abstract</h2>
     <div class="narrow has-text-justified">
-      <p>Vision-language models can describe images fluently, but they often fail to provide actionable photographic critique because semantic content and aesthetic judgment remain entangled. We propose <b>SE-MoLoRA</b>, a modular parameter-efficient adaptation framework for domain-specific photographic assessment. The method separates general photographic knowledge from specialist residual judgments using an always-active shared LoRA expert and routed adapters for composition, lighting, and technical quality. A lightweight query router selects the relevant specialist, enabling targeted critique without training separate full models.</p>
-      <p>A rank-64 shared adapter captures broad photographic vocabulary, while rank-32 specialists learn domain-specific residuals with an orthogonal regularization penalty that encourages disentangled representations. Training data is obtained by distilling the Reddit Photo Critique Dataset into domain-labeled critique samples. On held-out critique generation, SE-MoLoRA improves BERTScore-F1 from 0.2317 to 0.4215 over monolithic LoRA and is preferred in 84.6% of pairwise comparisons, while using fewer active parameters than separate specialist models. SVD-based ablation shows that shared-specialist decomposition and orthogonal regularization reduce expert overlap. These results demonstrate that modular adaptation improves controllability and specificity in multimodal photographic critique.</p>
+      <p>Vision-language models can describe images fluently but often struggle to provide actionable photographic critique because semantic understanding and aesthetic judgment remain entangled. We propose <b>SE-MoLoRA</b>, a modular, parameter-efficient framework for adapting a vision-language model to domain-specific photographic assessment. SE-MoLoRA combines an always-active shared LoRA adapter, which captures cross-domain photographic knowledge, with specialist adapters that model residual expertise in composition, lighting, and technical quality. The specialists are trained over the shared representation using orthogonal regularization, and a multimodal router selects a specialist based on the input image and user query.</p>
+      <p>We evaluate SE-MoLoRA on domain-specific critique data distilled from the Reddit Photo Critique Dataset. Across the shared adapter and three specialists, SE-MoLoRA yields relative improvements over monolithic LoRA of 15–82% in BERTScore F1, 3–27% in SBERT cosine similarity, and 16–87% in ROUGE-L F1. It is preferred over the zero-shot base model in 55–73% of LLM-judged pairwise comparisons, and the shared adapter is preferred over monolithic LoRA in 84.6% of comparisons. Finally, SVD-based analysis shows that the mean cosine similarity among specialist adapters decreases from 0.64 to 0.53 when the shared adapter is introduced and to 0.43 with orthogonal regularization, indicating more distinct and complementary specialization. The source code, prompts, and evaluation suite for SE-MoLoRA are publicly available at <a href="https://github.com/bikhanal/semolora">github.com/bikhanal/semolora</a>.</p>
     </div>
 
     <div class="narrow">
       <div class="stats">
         <div class="stat"><div class="value">0.42</div><div class="label">BERTScore-F1, shared expert<br>(monolithic: 0.23)</div></div>
         <div class="stat"><div class="value">84.6%</div><div class="label">win rate vs. monolithic LoRA<br>(GPT-4o judge)</div></div>
-        <div class="stat"><div class="value">0.63 → 0.42</div><div class="label">expert entanglement, with<br>shared expert + penalty</div></div>
-        <div class="stat"><div class="value">1 of 4</div><div class="label">experts active per query,<br>routed at the query level</div></div>
+        <div class="stat"><div class="value">0.64 → 0.43</div><div class="label">specialist overlap, with<br>shared expert + penalty</div></div>
+        <div class="stat"><div class="value">1 of 3</div><div class="label">specialists active per query,<br>plus the shared adapter</div></div>
       </div>
     </div>
   </div>
@@ -100,7 +104,7 @@
     <div class="narrow">
       <p>SE-MoLoRA has three layers over a frozen Qwen3-VL-8B backbone: the base weights, a rank-64 shared adapter that is always active, and three rank-32 specialists of which at most one is activated per query.</p>
       <p class="equation"><code>W_out = W_base + λ<sub>s</sub> · ΔW<sub>s</sub> + λ<sub>e</sub> · ΔW<sub>e*</sub>&nbsp;&nbsp;&nbsp;where&nbsp;&nbsp; e* = Route(q)</code></p>
-      <p>Because the rank-64 shared adapter's larger singular values would otherwise drown out specialist contributions, the two are weighted asymmetrically at inference: <code>λ<sub>s</sub> = 0.5</code>, <code>λ<sub>e</sub> = 1.5</code>.</p>
+      <p>Because the rank-64 shared adapter's larger singular values would otherwise drown out specialist contributions, the two are weighted asymmetrically at inference: <code>λ<sub>s</sub> = 0.5</code>, <code>λ<sub>e</sub> = 1.5</code>. These values were chosen heuristically by inspecting generated critiques rather than tuned on a held-out split.</p>
 
       <div class="cards">
         <div class="card"><h4>Shared</h4><p>General photographic vocabulary, subject and setting. Always active; also the fallback for ambiguous queries.</p></div>
@@ -110,7 +114,7 @@
       </div>
 
       <h3>Three-stage residual training</h3>
-      <p>Training all adapters jointly would reintroduce the entanglement the architecture removes. Instead: <b>(1)</b> the shared expert is trained on ~15K samples; <b>(2)</b> it is merged permanently into the base weights, so specialist gradients flow only through their own low-rank matrices; <b>(3)</b> each specialist is trained independently on 5K domain samples on top of the enhanced base. Specialists never observe each other's gradients.</p>
+      <p>Training all adapters jointly would reintroduce the entanglement the architecture removes. Instead: <b>(1)</b> the shared expert is trained on ~15K samples; <b>(2)</b> it is merged permanently into the base weights, so specialist gradients flow only through their own low-rank matrices; <b>(3)</b> each specialist is trained independently on 5K domain samples on top of the enhanced base. Specialists never observe each other's gradients. At inference the shared adapter is not used in merged form: it runs as a separate adapter alongside the selected specialist.</p>
 
       <h3>Orthogonal regularization</h3>
       <p>An additional loss term penalizes cosine similarity between the adapter being trained and previously trained specialists, applied sequentially: composition first, then lighting against composition, then technical against both.</p>
@@ -120,7 +124,7 @@
       <p>Unlike token-level MoE routing, routing here operates at the query level to determine overall user intent. A <b>text-only</b> DistilBERT classifier (67M parameters) is fast but blind to the image. A <b>multimodal</b> CLIP ViT-B/32 classifier (260K trainable head parameters, frozen encoders) reads prompt and image together, which matters when the query is vague but the image carries the diagnostic cue.</p>
 
       <h3>Data</h3>
-      <p>Community critiques from the Reddit Photo Critique Dataset (~74K images, 220K comments) are distilled with an LLM into four domain-labeled critiques per post, yielding roughly 47K training samples. The seven PCCD attributes are grouped thematically: general impression and subject form the shared domain; composition maps to composition; colour and lighting to lighting; focus, depth of field, and camera use to technical.</p>
+      <p>Community critiques from the Reddit Photo Critique Dataset (~74K images, 220K comments) are distilled with an LLM into four domain-labeled critiques per post, yielding roughly 47K training samples. Distillation uses Claude Sonnet 4 with a deliberately <i>extractive</i> prompt that reorganizes existing comment content into domains rather than authoring new judgments. The seven PCCD attributes are grouped thematically: general impression and subject form the shared domain; composition maps to composition; colour and lighting to lighting; focus, depth of field, and camera use to technical.</p>
     </div>
   </div>
 </section>
@@ -154,14 +158,27 @@
         </tbody>
       </table>
     </div>
-    <p class="table-caption narrow"><b>Table 1.</b> Automated metrics against the zero-shot base model and a monolithic LoRA baseline trained on the same combined data. All improvements are significant at <i>p</i> &lt; 0.001 (paired <i>t</i>-test).</p>
+    <p class="table-caption narrow"><b>Table 1.</b> Automated metrics against the zero-shot base model and a monolithic LoRA baseline trained on the same combined data. All improvements are significant at <i>p</i> &lt; 0.001 (paired <i>t</i>-test). Results use oracle routing: each test sample is answered by the expert of its labeled domain.</p>
 
     <div class="narrow">
       <figure>
         <img src="static/images/judge_vs_base.png" alt="Win rates of each SE-MoLoRA expert against the zero-shot base model, judged by GPT-4o.">
         <img src="static/images/judge_vs_monolithic.png" alt="Win rates of each SE-MoLoRA expert against the monolithic adapter, judged by GPT-4o.">
-        <figcaption><b>Figure 2.</b> Blind pairwise LLM-as-judge comparisons against the zero-shot base model (top) and the monolithic adapter (bottom). The shared expert wins 84.6% against monolithic; specialists win 50.0–54.8% against a rank-96 monolithic adapter despite half the rank — the modular decomposition drives the gain, not extra capacity.</figcaption>
+        <figcaption><b>Figure 2.</b> Blind pairwise LLM-as-judge comparisons against the zero-shot base model (top) and the monolithic adapter (bottom). Against the base model, all four experts win decisively (55–73%). Against the rank-64 monolithic adapter, the shared expert wins 84.6% of comparisons.</figcaption>
       </figure>
+
+      <div class="table-wrap">
+        <table style="min-width:0">
+          <thead><tr><th>Expert win % vs.</th><th>r-32</th><th>r-64</th><th>r-96</th></tr></thead>
+          <tbody>
+            <tr><td>Shared</td><td class="num">74.6</td><td class="num">84.6</td><td class="num">82.8</td></tr>
+            <tr><td>Composition</td><td class="num">59.2</td><td class="num">50.0</td><td class="num">50.5</td></tr>
+            <tr><td>Lighting</td><td class="num">63.6</td><td class="num">54.8</td><td class="num">48.8</td></tr>
+            <tr><td>Technical</td><td class="num">46.3</td><td class="num">48.0</td><td class="num">58.1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption"><b>Table 2.</b> Win rates of SE-MoLoRA experts against monolithic LoRA baselines at ranks 32, 64 and 96 (500 pairs each; 95% CI at most ±4.4 points). Composition and lighting clearly beat the equal-capacity rank-32 adapter and stay at parity with rank 64 and 96, the latter matching SE-MoLoRA's active rank of 64+32. The shared expert wins decisively at every rank; the technical expert remains weakest. Raising monolithic rank from 64 to 96 gives no consistent gain, so capacity alone does not close the gap.</p>
 
       <figure>
         <img src="static/images/all_experts.png" alt="The same photograph critiqued by each of the four experts, with domain-specific vocabulary highlighted.">
@@ -190,17 +207,12 @@
         </tbody>
       </table>
     </div>
-    <p class="table-caption narrow"><b>Table 2.</b> SVD-based cosine similarity between adapter weight updates; lower is more disentangled. The shared expert acts as an entanglement sink — shared-specialist similarity (≈0.34) stays below specialist-specialist (≈0.42) — and removing it entirely raises every pair to ≈0.63.</p>
+    <p class="table-caption narrow"><b>Table 3.</b> SVD-based cosine similarity between adapter weight updates; lower is more disentangled. Without orthogonal regularization, specialist pairs sit at ≈0.52; λ<sub>ortho</sub> = 0.1 brings this to ≈0.43, with diminishing returns beyond. This floor reflects genuine interdependence between critique domains: low-level visual features such as edge detection are shared across composition, focus, and lighting analysis. The shared expert acts as an entanglement sink — shared-specialist similarity (≈0.34) stays below specialist-specialist (≈0.43) — and removing it entirely raises specialist pairs to ≈0.64.</p>
 
     <div class="narrow">
       <figure>
-        <img src="static/images/ortho_ablation.png" alt="Expert disentanglement across orthogonality penalty strengths, showing a floor around 0.42.">
-        <figcaption><b>Figure 4.</b> Disentanglement across λ<sub>ortho</sub>. The penalty saturates past λ = 0.1; the floor near 0.42 reflects genuine interdependence between critique domains, since low-level features such as edge detection are shared across composition, focus, and lighting.</figcaption>
-      </figure>
-
-      <figure>
         <img src="static/images/judge_shared_ablation.png" alt="Win rates for specialists trained with versus without the shared expert.">
-        <figcaption><b>Figure 5.</b> Ablation: specialists trained on top of the shared expert win consistently across all domains against specialists trained directly on the base model. The technical domain benefits most.</figcaption>
+        <figcaption><b>Figure 4.</b> Ablation: specialists trained on top of the shared expert win consistently across all domains against specialists trained directly on the base model. The technical domain, which otherwise shows the lowest gains, benefits most (73.2% vs. 22.0%).</figcaption>
       </figure>
     </div>
   </div>
@@ -209,16 +221,6 @@
 <section class="section is-alt">
   <div class="container">
     <h2 class="section-title">Routing</h2>
-    <div class="narrow">
-      <figure>
-        <div class="img-narrow">
-          <img src="static/images/router_cm_text.png" alt="Confusion matrix for the text-only router.">
-          <img src="static/images/router_cm_multimodal.png" alt="Confusion matrix for the multimodal router.">
-        </div>
-        <figcaption><b>Figure 6.</b> Confusion matrices for the text-only (top) and multimodal (bottom) routers.</figcaption>
-      </figure>
-    </div>
-
     <div class="narrow">
       <div class="table-wrap">
         <table style="min-width:0">
@@ -229,37 +231,18 @@
           </tbody>
         </table>
       </div>
-      <p class="table-caption"><b>Table 3.</b> The text router is more accurate on held-out routing labels (93.42% vs. 86.95%), because those labels correlate with textual vocabulary — but the multimodal router wins downstream, where benchmark prompts are vague and only the image reveals the flaw. Latency: 3.60 ± 0.45 vs. 2.17 ± 0.18 ms/sample.</p>
+      <p class="table-caption"><b>Table 4.</b> The text router is more accurate on held-out routing labels (93.42% vs. 86.95%), because those labels correlate with textual vocabulary — but the multimodal router wins downstream, where benchmark prompts are vague and only the image reveals the flaw, at higher latency (3.60 ± 0.45 vs. 2.17 ± 0.18 ms/sample). SE-MoLoRA therefore uses the multimodal router by default. Each router has its own failure mode: the text router sends generically phrased technical queries to the shared expert (46 cases), while the multimodal router over-routes general queries to the technical expert when the image shows visible artifacts (127 cases).</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
-    <h2 class="section-title">Comparison with the state of the art</h2>
+    <h2 class="section-title">Positioning on zero-shot benchmarks</h2>
 
     <div class="narrow">
-      <div class="table-wrap">
-        <table style="min-width:0">
-          <thead><tr><th>Model</th><th>Q-Bench (%)</th><th>PhotoBench (%)</th></tr></thead>
-          <tbody>
-            <tr><td>Random guess*</td><td class="num">37.80</td><td class="num">—</td></tr>
-            <tr><td>UNIAA*</td><td class="num">—</td><td class="num">36.87</td></tr>
-            <tr><td>Q-Instruct*</td><td class="num">67.09</td><td class="num">43.86</td></tr>
-            <tr><td>AesExpert*</td><td class="num">64.15</td><td class="num">60.01</td></tr>
-            <tr><td>GPT-4o (2024-08-06)*</td><td class="num">73.04</td><td class="num">64.12</td></tr>
-            <tr><td>PhotoEye*</td><td class="num">74.50</td><td class="num">73.92</td></tr>
-            <tr class="group-start"><td>Qwen3-VL-8B (backbone)</td><td class="num">50.79</td><td class="num">31.72</td></tr>
-            <tr class="is-ours"><td>SE-MoLoRA</td><td class="num">57.65</td><td class="num">53.97</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="table-caption"><b>Table 4.</b> SE-MoLoRA improves substantially over its own zero-shot backbone but underperforms methods built for benchmark QA. This is a deliberate operating point: both benchmarks are zero-shot multiple-choice, while SE-MoLoRA targets controllable critique <i>generation</i> under parameter-efficient constraints. PhotoEye, by contrast, fuses CLIP, DINOv2, SAM and CoDETR with full-parameter fine-tuning on 450K images. Results marked * are as reported by Qi et al.</p>
-
-      <figure>
-        <img src="static/images/adversarial.png" alt="SE-MoLoRA versus the base model on adversarial images that are aesthetically pleasing but technically flawed.">
-        <figcaption><b>Figure 7.</b> On adversarial images — aesthetically pleasing but technically flawed — SE-MoLoRA is less prone to the halo effect than the base model. The trade-off: specialists also over-criticize technically sound images. <i>Sample from RPCD.</i></figcaption>
-      </figure>
+      <p>Q-Bench and PhotoBench are zero-shot multiple-choice QA tasks, a different operating point from the open-ended, domain-controllable critique generation SE-MoLoRA targets. Generic benchmark queries rarely trigger the intended specialist, so the system falls back to the shared expert. Each answer option is scored by its perplexity under the model and the lowest-perplexity option is selected; this likelihood-based protocol differs from the generation-based protocols of prior reports, so absolute scores are not directly comparable.</p>
+      <p>SE-MoLoRA improves substantially over its own zero-shot base model (+6.9 points on Q-Bench and +22.3 on PhotoBench), indicating that the adapters transfer useful aesthetic knowledge even under this unfavorable query format, and on PhotoBench it surpasses two published aesthetic systems, UNIAA (+17.1 points) and Q-Instruct (+10.1 points), as reported by Qi et al. on older backbones; this comparison is indicative only. It underperforms benchmark-optimized systems such as PhotoEye. The remaining gap reflects a deliberate resource trade-off: PhotoEye employs continuous multi-view vision fusion from diverse foundation models (CLIP, DINOv2, SAM, CoDETR) with full-parameter fine-tuning on 450K curated images, whereas SE-MoLoRA freezes the base encoder and adapts only through lightweight LoRA modules trained on 47K distilled samples.</p>
     </div>
   </div>
 </section>
@@ -270,10 +253,11 @@
     <h2 class="section-title">Limitations</h2>
     <div class="narrow">
       <ul>
-        <li>Exactly one specialist is activated per query, which keeps inference cost predictable and domain attribution interpretable. Multi-specialist activation and soft routing over several experts are left for future work.</li>
-        <li>Evaluation relies on automated metrics and LLM-based judgments; a study with professional photographers would be needed to confirm that disentangled critiques are perceived as more actionable.</li>
-        <li>The architecture is evaluated on a single base model (Qwen3-VL-8B) and three aesthetic domains.</li>
-        <li>Router accuracy bounds the system: a misrouted query is answered by the wrong specialist.</li>
+        <li>Exactly one specialist is activated per query, which keeps inference cost predictable and domain attribution interpretable. Equation 1 supports weighted combinations of specialists without architectural changes; soft routing and multi-specialist activation are left for future work.</li>
+        <li>Evaluation relies on automated metrics and LLM-based judgments rather than human studies. The reference critiques are Claude-restructured versions of human comments, so reference-based metrics may favor models trained on the same distilled format.</li>
+        <li>Comparisons are limited to zero-shot and monolithic baselines. MoE-LoRA methods, independently trained per-domain adapters, published critique models on the generation task, and end-to-end evaluation with the learned router (results use oracle routing) are left for future work.</li>
+        <li>The training data carries sourcing bias: RPCD critiques are English-only, reflect community-specific conventions, and rarely discuss concrete camera settings, which likely explains the smaller gains of the technical expert.</li>
+        <li>The architecture is evaluated on a single base model (Qwen3-VL-8B), three aesthetic domains and a single training seed. The inference weights (λ<sub>s</sub>, λ<sub>e</sub>) were set heuristically, and the shared adapter is down-weighted at inference relative to training (λ<sub>s</sub> = 0.5 vs. 1) without an ablation of this mismatch.</li>
       </ul>
     </div>
   </div>
@@ -284,7 +268,6 @@
   <div class="container">
     <h2 class="section-title">BibTeX</h2>
     <div class="narrow">
-      <!-- TODO: swap for the arXiv entry (eprint number, primaryClass) once posted. -->
       <pre>@misc{khanal2026semolora,
   title         = {SE-MoLoRA: Shared-Expert LoRA Adapters for
                    Domain-Specific Photographic Assessment},
@@ -303,6 +286,7 @@
 <footer class="footer">
   <div class="container">
     <p>Built on the <a href="https://github.com/mediatechnologycenter/Aestheval">Reddit Photo Critique Dataset</a> (ETH Zürich Media Technology Center) and <a href="https://github.com/unslothai/unsloth">Unsloth</a> over Qwen3-VL-8B-Instruct.</p>
+    <p>This research has been supported by the Business Finland-funded AI-Native Software Engineering (ANSE) project under grant diary number 1822/31/2025.</p>
     <p>Code released under the MIT license. This page is licensed under a <a href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
   </div>
 </footer>
